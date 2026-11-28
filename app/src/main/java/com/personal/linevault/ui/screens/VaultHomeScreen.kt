@@ -190,18 +190,13 @@ fun VaultHomeScreen(
             } else {
                 TopAppBar(
                     title = {
-                        Column {
-                            Text(
-                                text = "LINE 檔案庫",
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Text(
-                                text = "共 ${uiState.visibleFiles.size} 個檔案",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
+                        Text(
+                            text = "共 ${uiState.visibleFiles.size} 個檔案",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
                     },
                     actions = {
                         IconButton(onClick = { showSearchBar = !showSearchBar }) {
