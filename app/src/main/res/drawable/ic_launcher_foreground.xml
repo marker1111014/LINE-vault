@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Folder body -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M26,35 C26,31.69 28.69,29 32,29 L46,29 L52,35 L76,35 C79.31,35 82,37.69 82,41 L82,73 C82,76.31 79.31,79 76,79 L32,79 C28.69,79 26,76.31 26,73 Z" />
+    <!-- Zipper accent stripe down the center -->
+    <path
+        android:fillColor="#06C755"
+        android:pathData="M51,38 L57,38 L57,43 L51,43 Z M51,46 L57,46 L57,51 L51,51 Z M51,54 L57,54 L57,59 L51,59 Z" />
+    <!-- Zip pull tab -->
+    <path
+        android:fillColor="#048C3C"
+        android:pathData="M49,61 L59,61 C60.1,61 61,61.9 61,63 L61,71 C61,72.1 60.1,73 59,73 L49,73 C47.9,73 47,72.1 47,71 L47,63 C47,61.9 47.9,61 49,61 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M52,65 L56,65 L56,69 L52,69 Z" />
+</vector>
