@@ -1,7 +1,9 @@
 package com.personal.linevault.util
 
+import android.content.ClipData
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.widget.Toast
 import androidx.core.content.FileProvider
 import java.io.File
@@ -62,6 +64,7 @@ object ExternalAppLauncher {
             type = resolvedMime
             putExtra(Intent.EXTRA_STREAM, uri)
             putExtra(Intent.EXTRA_SUBJECT, file.name)
+            clipData = ClipData.newUri(context.contentResolver, file.name, uri)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         val chooser = Intent.createChooser(intent, "分享「${file.name}」")
@@ -71,6 +74,63 @@ object ExternalAppLauncher {
             context.startActivity(chooser)
         }.onFailure {
             Toast.makeText(context, "無法開啟分享選單", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    fun shareFiles(context: Context, files: List<File>) {
+        val validFiles = files.filter { it.exists() && it.isFile }
+        if (validFiles.isEmpty()) {
+            Toast.makeText(context, "找不到可分享的檔案", Toast.LENGTH_SHORT).show()
+            return
+        }
+        if (validFiles.size == 1) {
+            shareFile(context, validFiles.first())
+            return
+        }
+
+        val authority = "${context.packageName}.fileprovider"
+        val uris = ArrayList<Uri>(validFiles.size)
+        val mimes = ArrayList<String>(validFiles.size)
+        var clip: ClipData? = null
+
+        for (file in validFiles) {
+            val uri = FileProvider.getUriForFile(context, authority, file)
+            uris.add(uri)
+            mimes.add(FileFormatUtils.guessMimeType(file.name))
+            if (clip == null) {
+                clip = ClipData.newUri(context.contentResolver, file.name, uri)
+            } else {
+                clip.addItem(ClipData.Item(uri))
+            }
+        }
+
+        val commonMime = resolveCommonMimeType(mimes)
+        val intent = Intent(Intent.ACTION_SEND_MULTIPLE).apply {
+            type = commonMime
+            putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
+            clipData = clip
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        val chooser = Intent.createChooser(intent, "分享 ${validFiles.size} 個檔案")
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+
+        runCatching {
+            context.startActivity(chooser)
+        }.onFailure {
+            Toast.makeText(context, "無法開啟多檔分享選單", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    internal fun resolveCommonMimeType(mimeTypes: List<String>): String {
+        if (mimeTypes.isEmpty()) return "*/*"
+        val distinct = mimeTypes.distinct()
+        if (distinct.size == 1) return distinct.first()
+        val topLevels = distinct.map { it.substringBefore('/') }.distinct()
+        val wildcardAllowed = setOf("image", "video", "audio", "text")
+        return if (topLevels.size == 1 && topLevels.first() in wildcardAllowed) {
+            "${topLevels.first()}/*"
+        } else {
+            "*/*"
         }
     }
 }

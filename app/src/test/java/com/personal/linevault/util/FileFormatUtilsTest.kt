@@ -61,4 +61,12 @@ class FileFormatUtilsTest {
             SourceFilter.entries.map { it.label }
         )
     }
+
+    @Test
+    fun `common mime type resolves exact, top-level, or wildcard for multi-share`() {
+        assertEquals("application/zip", ExternalAppLauncher.resolveCommonMimeType(listOf("application/zip", "application/zip")))
+        assertEquals("image/*", ExternalAppLauncher.resolveCommonMimeType(listOf("image/jpeg", "image/png")))
+        assertEquals("*/*", ExternalAppLauncher.resolveCommonMimeType(listOf("application/pdf", "application/zip")))
+        assertEquals("*/*", ExternalAppLauncher.resolveCommonMimeType(emptyList()))
+    }
 }

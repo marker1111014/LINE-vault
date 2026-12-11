@@ -172,6 +172,25 @@ fun VaultHomeScreen(
                             Icon(Icons.Default.SelectAll, contentDescription = "全選 / 取消全選")
                         }
                         IconButton(
+                            onClick = {
+                                ExternalAppLauncher.shareFiles(
+                                    context,
+                                    uiState.selectedPaths.map { File(it) }
+                                )
+                            },
+                            enabled = uiState.selectedPaths.isNotEmpty()
+                        ) {
+                            Icon(
+                                Icons.Default.Share,
+                                contentDescription = "批量分享",
+                                tint = if (uiState.selectedPaths.isNotEmpty()) {
+                                    MaterialTheme.colorScheme.onPrimaryContainer
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                }
+                            )
+                        }
+                        IconButton(
                             onClick = { showBatchDeleteConfirm = true },
                             enabled = uiState.selectedPaths.isNotEmpty()
                         ) {
